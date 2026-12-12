@@ -2,9 +2,10 @@
 
 /* Contact links — leave a value blank to hide that row. */
 export const LINKS = {
-  Instagram: '', // e.g. "https://instagram.com/username"
-  LinkedIn: '', // e.g. "https://linkedin.com/in/username"
-  Email: '', // e.g. "mailto:name@example.com"
+  Instagram: 'https://www.instagram.com/thecreatoranmol',
+  LinkedIn: 'https://www.linkedin.com/in/anmoljaiswal18/',
+  Email: 'mailto:jaiswalanmol1151@gmail.com',
+  Phone: 'tel:+919304288699',
 };
 
 export const PAGES = [
