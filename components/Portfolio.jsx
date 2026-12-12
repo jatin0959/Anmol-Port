@@ -286,31 +286,14 @@ export default function Portfolio() {
                     <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4" />
                     <feDisplacementMap in="SourceGraphic" scale="60" />
                   </filter>
-                  <filter id="noir">
-                    <feColorMatrix type="saturate" values=".12" />
-                    <feComponentTransfer>
-                      <feFuncR type="linear" slope=".5" /><feFuncG type="linear" slope=".52" /><feFuncB type="linear" slope=".6" />
-                    </feComponentTransfer>
-                  </filter>
                   <mask id="reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="1488" height="2000">
                     <rect width="1488" height="2000" fill="#fff" />
                     <g id="splats" fill="#000" filter="url(#rough)" />
                   </mask>
-                  <linearGradient id="cowlG" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#23262d" /><stop offset=".45" stopColor="#0b0c0f" /><stop offset="1" stopColor="#000" />
-                  </linearGradient>
                 </defs>
                 {/* the masked "dark knight" version; splats punch holes in it to show the real photo underneath */}
                 <g mask="url(#reveal)">
-                  <image href="/assets/anmol.jpg" width="1488" height="2000" preserveAspectRatio="none" filter="url(#noir)" />
-                  <path fill="url(#cowlG)" d="M486 600 C474 470 492 372 552 318 L566 96 L652 262 C700 246 764 246 812 262 L884 96 L902 318 C962 372 980 470 968 600 C966 668 944 712 908 734 C866 700 808 672 764 672 L727 716 L690 672 C646 672 588 700 546 734 C510 712 488 668 486 600 Z" />
-                  <path d="M566 96 L592 300 L652 262 Z M884 96 L862 300 L812 262 Z" fill="#000" opacity=".55" />
-                  <path d="M727 716 L712 560 C718 470 722 380 727 300 C732 380 736 470 742 560 Z" fill="#fff" opacity=".05" />
-                  <g id="eyes">
-                    <path d="M548 566 L700 556 L706 606 C670 628 610 634 572 622 Z" fill="#fff" />
-                    <path d="M906 562 L754 554 L748 604 C784 626 844 632 882 620 Z" fill="#fff" />
-                  </g>
-                  <Bat x="590" y="1090" width="290" height="145" fill="#0a0b0d" opacity=".92" />
+                  <image href="/assets/knight.jpg" width="1488" height="2000" preserveAspectRatio="none" />
                 </g>
               </svg>
             </div>
