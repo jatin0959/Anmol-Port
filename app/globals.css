@@ -54,6 +54,8 @@ header>*{pointer-events:auto}
 .hero-foot p{max-width:280px;font-size:14px;color:#cfd3d6}
 .hero-foot p b{color:var(--yellow);font-weight:600}
 .scrollhint{color:var(--yellow);text-align:right;white-space:nowrap}
+.hint-touch{display:none}
+@media (hover:none){.hint-mouse{display:none}.hint-touch{display:inline}}
 .scrollhint i{display:inline-block;animation:bob 1.4s ease-in-out infinite;font-style:normal}
 @keyframes bob{50%{transform:translateY(5px)}}
 .signal-wipe{position:absolute;inset:0;background:var(--yellow);display:grid;place-items:center;clip-path:circle(0% at 50% 36%);z-index:5}
@@ -182,18 +184,43 @@ h3.big{font-family:var(--display);text-transform:uppercase;font-size:clamp(46px,
 .idcard .mk{position:absolute;right:18px;top:18px;width:54px;fill:var(--black);z-index:2}
 footer{background:var(--black);padding:22px clamp(16px,4vw,60px);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--mute)}
 
+@media (max-aspect-ratio:1/1){
+  #signalG{transform:translate(170px,36px)}
+}
 @media (max-width:820px){
-  .hero-name{flex-direction:column;justify-content:flex-start;align-items:center;padding-top:13vh;font-size:23vw;gap:0}
+  header{padding:14px 16px}
+  .cta{padding:9px 12px;font-size:10px}
+  .portrait{height:min(74svh,185vw)}
+  .hero-foot{flex-direction:column;align-items:center;text-align:center;gap:10px;bottom:0;padding:70px 20px 18px;
+    background:linear-gradient(0deg,rgba(7,8,10,.96) 0,rgba(7,8,10,.75) 55%,transparent 100%)}
+  .hero-foot p{max-width:320px !important;font-size:13px !important}
+  .scrollhint{text-align:center}
+  .hero-caption{font-size:clamp(30px,9.5vw,60px);top:auto;bottom:9svh;transform:translate(-50%,0)}
+  .stage h2{font-size:clamp(40px,13vw,90px)}
+  #stA{right:16px;bottom:7svh}
+  #stC{left:16px;top:auto;bottom:8svh}
+  #stC p{max-width:330px}
+  .stat span{padding:0 10px}
+  section.block{padding-top:72px;padding-bottom:72px}
+  .car-head p{font-size:14px}
+  .carousel{height:min(118vw,470px)}
+  .card{width:min(74vw,360px);margin-left:calc(min(74vw,360px)/-2);padding:20px}
+  .car-nav{margin-top:24px}
+  .links a,.links div{padding:16px 0;font-size:24px}
+  .idcard{max-width:440px;width:100%;margin:0 auto}
+  footer{flex-direction:column;gap:6px;font-size:10px}
+
+  .hero-name{flex-direction:column;justify-content:flex-start;align-items:center;padding-top:13vh;font-size:min(23vw,13svh);gap:0}
   .hero-foot p{max-width:190px;font-size:12px}
   #stB{grid-template-columns:1fr;gap:3vh}
   .stat b{font-size:22vw}
-  #stC{top:13vh}
+
   .file{grid-template-columns:1fr}
   .file .no{padding:0}
   #contact{grid-template-columns:1fr}
   .belt{grid-template-columns:repeat(3,1fr);gap:10px}
   .belt::before{display:none}
-  .gadget span{font-size:13px}
+  .gadget span{font-size:clamp(13px,2.6vw,22px)}
   .hmark{display:none}
 }
 @media (prefers-reduced-motion:reduce){

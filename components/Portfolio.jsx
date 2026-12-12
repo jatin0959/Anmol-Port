@@ -177,7 +177,15 @@ export default function Portfolio() {
       if (Math.hypot(x - lastX, y - lastY) > 55) { lastX = x; lastY = y; addSplat(x, y); }
     };
     stick.addEventListener('pointermove', onMove);
-    stick.addEventListener('pointerdown', onMove);
+    const onDown = (e) => {
+      onMove(e);
+      if (e.pointerType === 'mouse') return;
+      const r = batLayer.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * 1488, y = ((e.clientY - r.top) / r.height) * 2000;
+      if (x < -150 || x > 1640 || y < -150 || y > 2150) return;
+      for (let i = 0; i < 3; i++) addSplat(x + (Math.random() - 0.5) * 260, y + (Math.random() - 0.5) * 260, 1.15);
+    };
+    stick.addEventListener('pointerdown', onDown);
 
     let raf;
     const frame = () => {
@@ -214,11 +222,12 @@ export default function Portfolio() {
       if (show(stB, cp, 0.42, 0.66) > 0.3) runCounters();
       show(stC, cp, 0.68, 0.9);
       const t = performance.now() / 1000;
+      const batScale = clamp(W / 1000, 0.5, 1);
       BATS.forEach((b, i) => {
         const k = ((cp * b.speed * 1.6 + b.off) % 1.25) - 0.12;
         const x = (1 - k) * W * 1.15 - W * 0.1;
         const y = (b.y + Math.sin(t * 1.3 + b.ph + k * 9) * b.amp) * H;
-        batEls[i].style.transform = `translate(${x}px,${y}px) scale(${b.size}) rotate(${Math.sin(t * 2 + b.ph) * 8 - 6}deg)`;
+        batEls[i].style.transform = `translate(${x}px,${y}px) scale(${(b.size * batScale).toFixed(3)}) rotate(${Math.sin(t * 2 + b.ph) * 8 - 6}deg)`;
         batEls[i].style.opacity = seg(cp, 0.05, 0.12) * (1 - seg(cp, 0.9, 0.96));
       });
       const bb = seg(cp, 0.84, 0.98);
@@ -238,7 +247,7 @@ export default function Portfolio() {
       cancelAnimationFrame(raf);
       io.disconnect();
       stick.removeEventListener('pointermove', onMove);
-      stick.removeEventListener('pointerdown', onMove);
+      stick.removeEventListener('pointerdown', onDown);
       splatG.replaceChildren();
     };
   }, []);
@@ -302,7 +311,7 @@ export default function Portfolio() {
 
             <div className="hero-foot" id="heroFoot">
               <p><b>Meme strategist.</b> Community builder. Product manager. Seven years of knowing what the internet laughs at — and why.</p>
-              <div className="scrollhint mono">Move over him to unmask<br />Scroll <i>↓</i></div>
+              <div className="scrollhint mono"><span className="hint-mouse">Move over him to unmask</span><span className="hint-touch">Tap him to unmask</span><br />Scroll <i>↓</i></div>
             </div>
 
             <div className="signal-wipe" id="wipe"><Bat /></div>
@@ -328,9 +337,11 @@ export default function Portfolio() {
               </defs>
               <g id="scene" className="layer">
                 <image href="/assets/skyline.jpg" width="1600" height="900" preserveAspectRatio="xMidYMid slice" />
-                <polygon points="779,392 791,392 668,150 452,150" fill="url(#beamG)" filter="url(#blur3)" />
-                <ellipse cx="560" cy="150" rx="128" ry="92" fill="url(#discG)" />
-                <Bat x="465" y="104" width="190" height="95" fill="#07080a" />
+                <g id="signalG">
+                  <polygon points="779,392 791,392 668,150 452,150" fill="url(#beamG)" filter="url(#blur3)" />
+                  <ellipse cx="560" cy="150" rx="128" ry="92" fill="url(#discG)" />
+                  <Bat x="465" y="104" width="190" height="95" fill="#07080a" />
+                </g>
               </g>
             </svg>
 
