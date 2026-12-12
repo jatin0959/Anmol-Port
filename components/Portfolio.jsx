@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { LINKS, PAGES, FILES, SKILLS, EXTRA_CHIPS, QUOTE } from './content';
+import { LINKS, PAGES, FILES, SKILLS, QUOTE } from './content';
 
 /* ---------- shared bat emblem (original silhouette) ---------- */
 const BAT_D =
@@ -15,6 +15,51 @@ const BAT_MASK = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><path d="${BAT_D}"/></svg>`
 )}")`;
 
+/* ---------- utility-belt icons (simple line drawings) ---------- */
+const ICONS = {
+  meme: (
+    <>
+      <circle cx="24" cy="24" r="19" />
+      <path d="M13 19c2-3 5-3 7 0M28 19c2-3 5-3 7 0" />
+      <path d="M13 27h22c-1 8-6 11-11 11s-10-3-11-11z" />
+    </>
+  ),
+  community: (
+    <>
+      <circle cx="24" cy="15" r="6" />
+      <circle cx="9" cy="21" r="4.5" />
+      <circle cx="39" cy="21" r="4.5" />
+      <path d="M12 41c0-8 5-13 12-13s12 5 12 13M2 37c0-5 3-8 7-8M46 37c0-5-3-8-7-8" />
+    </>
+  ),
+  trend: (
+    <>
+      <path d="M4 36l12-12 8 8 18-20" />
+      <path d="M30 12h12v12" />
+      <path d="M4 44h40" />
+    </>
+  ),
+  influencer: (
+    <>
+      <path d="M6 19v10h7l17 10V9L13 19z" />
+      <path d="M13 29l3 12h6l-3-9" />
+      <path d="M36 18c3 3 3 9 0 12M40 13c6 6 6 16 0 22" />
+    </>
+  ),
+  content: (
+    <>
+      <rect x="4" y="8" width="40" height="32" rx="5" />
+      <path d="M20 17v14l12-7z" />
+    </>
+  ),
+  product: (
+    <>
+      <path d="M24 4l18 10v20L24 44 6 34V14z" />
+      <path d="M6 14l18 10 18-10M24 24v20" />
+    </>
+  ),
+};
+
 /* ---------- deterministic generators (same output on server and client) ---------- */
 function rng(seed) {
   return () => (
@@ -22,41 +67,6 @@ function rng(seed) {
     ((seed ^= seed >>> 16) >>> 0) / 4294967296
   );
 }
-function skyline({ seed, base, minH, maxH, minW, maxW, fill, winOp, lit }) {
-  const r = rng(seed);
-  let x = -260;
-  let out = '';
-  while (x < 1860) {
-    const w = minW + r() * (maxW - minW);
-    const h = minH + r() * (maxH - minH);
-    const y = base - h;
-    out += `<rect x="${x | 0}" y="${y | 0}" width="${w | 0}" height="${(900 - y + 300) | 0}" fill="${fill}"/>`;
-    const t = r();
-    if (t < 0.22) out += `<rect x="${(x + w / 2 - 1.5) | 0}" y="${(y - 40 - r() * 50) | 0}" width="3" height="100" fill="${fill}"/>`;
-    else if (t < 0.38) out += `<polygon points="${x | 0},${y | 0} ${(x + w / 2) | 0},${(y - 30 - r() * 40) | 0} ${(x + w) | 0},${y | 0}" fill="${fill}"/>`;
-    else if (t < 0.5 && w > 60) {
-      const tx = x + w * 0.3;
-      out += `<rect x="${tx | 0}" y="${(y - 34) | 0}" width="30" height="24" fill="${fill}"/><polygon points="${(tx - 3) | 0},${(y - 34) | 0} ${(tx + 15) | 0},${(y - 48) | 0} ${(tx + 33) | 0},${(y - 34) | 0}" fill="${fill}"/><rect x="${(tx + 3) | 0}" y="${(y - 12) | 0}" width="2" height="12" fill="${fill}"/><rect x="${(tx + 25) | 0}" y="${(y - 12) | 0}" width="2" height="12" fill="${fill}"/>`;
-    }
-    if (winOp) {
-      for (let wy = y + 14; wy < 900; wy += 20)
-        for (let wx = x + 8; wx < x + w - 10; wx += 14)
-          if (r() < lit) out += `<rect x="${wx | 0}" y="${wy | 0}" width="5" height="9" fill="#ffd60a" opacity="${(winOp * (0.35 + r() * 0.65)).toFixed(2)}"/>`;
-    }
-    x += w + (r() < 0.25 ? r() * 18 : 0);
-  }
-  return out;
-}
-const FAR = skyline({ seed: 11, base: 650, minH: 60, maxH: 260, minW: 40, maxW: 110, fill: '#141820', winOp: 0.35, lit: 0.1 });
-const MID = skyline({ seed: 29, base: 760, minH: 90, maxH: 330, minW: 60, maxW: 150, fill: '#0b0d12', winOp: 0.7, lit: 0.13 });
-const NEAR = skyline({ seed: 53, base: 900, minH: 60, maxH: 250, minW: 120, maxW: 260, fill: '#020203', winOp: 0, lit: 0 });
-const STARS = (() => {
-  const r = rng(7);
-  let s = '';
-  for (let i = 0; i < 110; i++)
-    s += `<circle cx="${(r() * 1600) | 0}" cy="${(r() * 520) | 0}" r="${(0.4 + r() * 1.1).toFixed(1)}" opacity="${(0.2 + r() * 0.6).toFixed(2)}"/>`;
-  return s;
-})();
 const BATS = (() => {
   const r = rng(99);
   return Array.from({ length: 16 }, () => ({
@@ -130,12 +140,9 @@ export default function Portfolio() {
     };
 
     const hero = $('#hero'), city = $('#city');
-    const strokes = $$('.stroke');
-    strokes.forEach((s) => { s.style.strokeDasharray = 1; s.style.strokeDashoffset = 1; });
-    const order = [[0.1, 0.24], [0.2, 0.34], [0.3, 0.44], [0.4, 0.5], [0.44, 0.54]];
-    const paintAll = $('#paintAll'), eyes = $('#eyes'), portrait = $('#portrait'), heroName = $('#heroName'),
+    const portrait = $('#portrait'), heroName = $('#heroName'),
       heroFoot = $('#heroFoot'), heroCap = $('#heroCap'), wipe = $('#wipe'), yellowIn = $('#yellowIn'),
-      far = $('#far'), mid = $('#mid'), near = $('#near'), signal = $('#signal'),
+      scene = $('#scene'),
       stA = $('#stA'), stB = $('#stB'), stC = $('#stC'), bigBat = $('#bigBat'), blackOut = $('#blackOut'), quote = $('#quote');
     const batEls = $$('.bat.small');
     const qWords = $$('#quote span');
@@ -143,31 +150,66 @@ export default function Portfolio() {
     const prog = (s) => { const r = s.getBoundingClientRect(); return clamp(-r.top / (r.height - window.innerHeight)); };
     const show = (s, p, a, b) => { const o = seg(p, a, a + 0.06) * (1 - seg(p, b - 0.06, b)); s.style.opacity = o; return o; };
 
+    /* unmasking splats: paint blobs that follow the pointer and briefly reveal the real photo */
+    const NS = 'http://www.w3.org/2000/svg';
+    const batLayer = $('#batLayer'), splatG = $('#splats'), stick = hero.querySelector('.stick');
+    let splats = [];
+    let lastX = -999, lastY = -999, lastMove = -9999, lastAuto = 0;
+    const addSplat = (x, y, size = 1) => {
+      const g = document.createElementNS(NS, 'g');
+      const R = (115 + Math.random() * 55) * size;
+      let html = `<circle r="${R.toFixed(0)}"/>`;
+      const drops = 6 + ((Math.random() * 4) | 0);
+      for (let i = 0; i < drops; i++) {
+        const a = Math.random() * 6.283, d = R * (0.85 + Math.random() * 0.95), r = 8 + Math.random() * 30;
+        html += `<circle cx="${(Math.cos(a) * d).toFixed(0)}" cy="${(Math.sin(a) * d).toFixed(0)}" r="${r.toFixed(0)}"/>`;
+        if (Math.random() < 0.5) html += `<circle cx="${(Math.cos(a) * d * 0.6).toFixed(0)}" cy="${(Math.sin(a) * d * 0.6).toFixed(0)}" r="${(r * 1.3).toFixed(0)}"/>`;
+      }
+      g.innerHTML = html;
+      splatG.appendChild(g);
+      splats.push({ g, x, y, t0: performance.now() });
+    };
+    const onMove = (e) => {
+      const r = batLayer.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * 1488, y = ((e.clientY - r.top) / r.height) * 2000;
+      if (x < -150 || x > 1640 || y < -150 || y > 2150) return;
+      lastMove = performance.now();
+      if (Math.hypot(x - lastX, y - lastY) > 55) { lastX = x; lastY = y; addSplat(x, y); }
+    };
+    stick.addEventListener('pointermove', onMove);
+    stick.addEventListener('pointerdown', onMove);
+
     let raf;
     const frame = () => {
       const W = window.innerWidth, H = window.innerHeight;
 
       /* hero: paint the cowl on, zoom, then signal wipe */
       const hp = prog(hero);
-      strokes.forEach((s, i) => { s.style.strokeDashoffset = 1 - ease(seg(hp, order[i][0], order[i][1])); });
-      paintAll.setAttribute('opacity', seg(hp, 0.52, 0.58));
-      eyes.setAttribute('opacity', seg(hp, 0.55, 0.62));
-      eyes.style.filter = `drop-shadow(0 0 ${18 * seg(hp, 0.55, 0.7)}px #fff)`;
-      portrait.style.transform = `translateX(-50%) scale(${1 + ease(seg(hp, 0.56, 0.92)) * 1.5})`;
-      heroName.style.opacity = 1 - seg(hp, 0.5, 0.62);
+      const now = performance.now();
+      /* with no pointer around (phones, idle), splash the face now and then so the effect is discoverable */
+      if (hp < 0.3 && now - lastMove > 2600 && now - lastAuto > 850) {
+        lastAuto = now;
+        addSplat(727 + (Math.random() - 0.5) * 330, 520 + (Math.random() - 0.5) * 330, 1.1);
+      }
+      splats = splats.filter((sp) => {
+        const age = (now - sp.t0) / 1000;
+        if (age > 2.6) { splatG.removeChild(sp.g); return false; }
+        const k = age < 0.22 ? 1 - Math.pow(1 - age / 0.22, 3) : age > 1.9 ? 1 - (age - 1.9) / 0.7 : 1;
+        sp.g.setAttribute('transform', `translate(${sp.x.toFixed(0)},${sp.y.toFixed(0)}) scale(${Math.max(0.001, k).toFixed(3)})`);
+        return true;
+      });
+      portrait.style.transform = `translateX(-50%) scale(${1 + ease(seg(hp, 0.35, 0.9)) * 1.5})`;
+      heroName.style.opacity = 1 - seg(hp, 0.3, 0.45);
       heroName.style.transform = `scale(${1 + hp * 0.25})`;
       heroFoot.style.opacity = 1 - seg(hp, 0.04, 0.12);
-      heroCap.style.opacity = seg(hp, 0.62, 0.68) * (1 - seg(hp, 0.78, 0.84));
-      wipe.style.clipPath = `circle(${ease(seg(hp, 0.8, 0.97)) * 130}% at 50% 36%)`;
+      heroCap.style.opacity = seg(hp, 0.45, 0.52) * (1 - seg(hp, 0.72, 0.78));
+      wipe.style.clipPath = `circle(${ease(seg(hp, 0.76, 0.97)) * 130}% at 50% 36%)`;
 
       /* city: parallax push-in, text stages, bats */
       const cp = prog(city);
       yellowIn.style.opacity = 1 - seg(cp, 0, 0.09);
       const push = ease(cp);
-      far.style.transform = `translate(${-push * 40}px,${push * 10}px) scale(${1 + push * 0.1})`;
-      mid.style.transform = `translate(${-push * 110}px,${push * 30}px) scale(${1 + push * 0.22})`;
-      near.style.transform = `translate(${-push * 240}px,${push * 90}px) scale(${1 + push * 0.45})`;
-      signal.style.transform = `translate(${push * 30}px,${-push * 20}px)`;
+      scene.style.transform = `scale(${1 + push * 0.2}) translate(${-push * 14}px,${push * 10}px)`;
       show(stA, cp, 0.1, 0.38);
       if (show(stB, cp, 0.42, 0.66) > 0.3) runCounters();
       show(stC, cp, 0.68, 0.9);
@@ -192,7 +234,13 @@ export default function Portfolio() {
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(raf); io.disconnect(); };
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      stick.removeEventListener('pointermove', onMove);
+      stick.removeEventListener('pointerdown', onMove);
+      splatG.replaceChildren();
+    };
   }, []);
 
   const cardStyle = (k) => {
@@ -232,34 +280,37 @@ export default function Portfolio() {
 
             <div className="portrait" id="portrait">
               <img src="/assets/anmol.jpg" alt="Portrait of Anmol Jaiswal in a checked overshirt, cap and sunglasses" />
-              <svg viewBox="0 0 1488 2000" preserveAspectRatio="none" aria-hidden="true">
+              <svg id="batLayer" viewBox="0 0 1488 2000" preserveAspectRatio="none" aria-hidden="true">
                 <defs>
-                  <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
-                    <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" />
-                    <feDisplacementMap in="SourceGraphic" scale="46" />
+                  <filter id="rough" x="-30%" y="-30%" width="160%" height="160%">
+                    <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4" />
+                    <feDisplacementMap in="SourceGraphic" scale="60" />
                   </filter>
-                  <mask id="paint" maskUnits="userSpaceOnUse" x="0" y="0" width="1488" height="2000">
-                    <g filter="url(#rough)" fill="none" stroke="#fff" strokeLinecap="round">
-                      <path className="stroke" pathLength="1" d="M400 210 L1060 330" strokeWidth="250" />
-                      <path className="stroke" pathLength="1" d="M1080 440 L400 530" strokeWidth="250" />
-                      <path className="stroke" pathLength="1" d="M400 660 L1060 610" strokeWidth="250" />
-                      <path className="stroke" pathLength="1" d="M600 350 L570 40" strokeWidth="170" />
-                      <path className="stroke" pathLength="1" d="M860 350 L880 40" strokeWidth="170" />
-                    </g>
-                    <rect id="paintAll" width="1488" height="2000" fill="#fff" opacity="0" />
+                  <filter id="noir">
+                    <feColorMatrix type="saturate" values=".12" />
+                    <feComponentTransfer>
+                      <feFuncR type="linear" slope=".5" /><feFuncG type="linear" slope=".52" /><feFuncB type="linear" slope=".6" />
+                    </feComponentTransfer>
+                  </filter>
+                  <mask id="reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="1488" height="2000">
+                    <rect width="1488" height="2000" fill="#fff" />
+                    <g id="splats" fill="#000" filter="url(#rough)" />
                   </mask>
                   <linearGradient id="cowlG" x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0" stopColor="#23262d" /><stop offset=".45" stopColor="#0b0c0f" /><stop offset="1" stopColor="#000" />
                   </linearGradient>
                 </defs>
-                <g mask="url(#paint)">
+                {/* the masked "dark knight" version; splats punch holes in it to show the real photo underneath */}
+                <g mask="url(#reveal)">
+                  <image href="/assets/anmol.jpg" width="1488" height="2000" preserveAspectRatio="none" filter="url(#noir)" />
                   <path fill="url(#cowlG)" d="M486 600 C474 470 492 372 552 318 L566 96 L652 262 C700 246 764 246 812 262 L884 96 L902 318 C962 372 980 470 968 600 C966 668 944 712 908 734 C866 700 808 672 764 672 L727 716 L690 672 C646 672 588 700 546 734 C510 712 488 668 486 600 Z" />
                   <path d="M566 96 L592 300 L652 262 Z M884 96 L862 300 L812 262 Z" fill="#000" opacity=".55" />
                   <path d="M727 716 L712 560 C718 470 722 380 727 300 C732 380 736 470 742 560 Z" fill="#fff" opacity=".05" />
-                </g>
-                <g id="eyes" opacity="0">
-                  <path d="M548 566 L700 556 L706 606 C670 628 610 634 572 622 Z" fill="#fff" />
-                  <path d="M906 562 L754 554 L748 604 C784 626 844 632 882 620 Z" fill="#fff" />
+                  <g id="eyes">
+                    <path d="M548 566 L700 556 L706 606 C670 628 610 634 572 622 Z" fill="#fff" />
+                    <path d="M906 562 L754 554 L748 604 C784 626 844 632 882 620 Z" fill="#fff" />
+                  </g>
+                  <Bat x="590" y="1090" width="290" height="145" fill="#0a0b0d" opacity=".92" />
                 </g>
               </svg>
             </div>
@@ -268,7 +319,7 @@ export default function Portfolio() {
 
             <div className="hero-foot" id="heroFoot">
               <p><b>Meme strategist.</b> Community builder. Product manager. Seven years of knowing what the internet laughs at — and why.</p>
-              <div className="scrollhint mono">Scroll to suit up <i>↓</i></div>
+              <div className="scrollhint mono">Move over him to unmask<br />Scroll <i>↓</i></div>
             </div>
 
             <div className="signal-wipe" id="wipe"><Bat /></div>
@@ -292,20 +343,15 @@ export default function Portfolio() {
                 <filter id="blur8"><feGaussianBlur stdDeviation="14" /></filter>
                 <filter id="blur3"><feGaussianBlur stdDeviation="3" /></filter>
               </defs>
-              <rect width="1600" height="900" fill="url(#skyG)" />
-              <g fill="#fff" dangerouslySetInnerHTML={{ __html: STARS }} />
-              <g id="signal" className="layer">
-                <g fill="#3a3f47" opacity=".5" filter="url(#blur8)">
-                  <ellipse cx="1010" cy="210" rx="330" ry="70" /><ellipse cx="760" cy="150" rx="220" ry="44" /><ellipse cx="1300" cy="270" rx="240" ry="50" /><ellipse cx="300" cy="230" rx="260" ry="40" />
-                </g>
-                <polygon points="1168,640 1188,640 1130,196 890,196" fill="url(#beamG)" filter="url(#blur3)" />
-                <ellipse cx="1010" cy="196" rx="128" ry="92" fill="url(#discG)" />
-                <Bat x="915" y="150" width="190" height="95" fill="#07080a" />
+              <g id="scene" className="layer">
+                <image href="/assets/skyline.jpg" width="1600" height="900" preserveAspectRatio="xMidYMid slice" />
+                <polygon points="779,392 791,392 668,150 452,150" fill="url(#beamG)" filter="url(#blur3)" />
+                <ellipse cx="560" cy="150" rx="128" ry="92" fill="url(#discG)" />
+                <Bat x="465" y="104" width="190" height="95" fill="#07080a" />
               </g>
-              <g id="far" className="layer" dangerouslySetInnerHTML={{ __html: FAR }} />
-              <g id="mid" className="layer" dangerouslySetInnerHTML={{ __html: MID }} />
-              <g id="near" className="layer" dangerouslySetInnerHTML={{ __html: NEAR }} />
             </svg>
+
+            <div className="vignette" />
 
             <div id="bats">
               {BATS.map((b, i) => (
@@ -389,25 +435,18 @@ export default function Portfolio() {
 
         {/* ================= RADAR ================= */}
         <section className="block" id="radar">
-          <div>
-            <div className="kicker mono reveal">Utility belt</div>
-            <h3 className="big reveal">What&apos;s <span className="serif" style={{ color: 'var(--yellow)' }}>on the</span><br />radar</h3>
-            <p className="lead reveal">Seven years of memes, four of social and content management, an agency, and a product role. This is the kit that came out of it.</p>
-            <div className="chips reveal">
-              {[...SKILLS.map((s) => s[0]), ...EXTRA_CHIPS].map((c) => <span key={c}>{c}</span>)}
-            </div>
-          </div>
-          <div className="scope reveal">
+          <div className="scope" aria-hidden="true">
             <div className="sweep" />
-            <Bat className="core" />
-            {SKILLS.map(([name, rad, ang], i) => {
-              const a = (ang * Math.PI) / 180;
-              return (
-                <div className="blip" key={name} style={{ left: `${(50 + Math.cos(a) * rad).toFixed(2)}%`, top: `${(50 + Math.sin(a) * rad).toFixed(2)}%` }}>
-                  <i style={{ animationDelay: `${(-i * 0.3).toFixed(1)}s` }} />{name}
-                </div>
-              );
-            })}
+          </div>
+          <div className="kicker mono reveal">Utility belt</div>
+          <h3 className="big reveal">What&apos;s <span className="serif" style={{ color: 'var(--yellow)' }}>on the</span> belt</h3>
+          <div className="belt reveal">
+            {SKILLS.map((sk) => (
+              <div className="gadget" key={sk.label}>
+                <svg viewBox="0 0 48 48" aria-hidden="true">{ICONS[sk.icon]}</svg>
+                <span>{sk.label}</span>
+              </div>
+            ))}
           </div>
         </section>
 

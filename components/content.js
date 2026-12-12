@@ -41,25 +41,14 @@ export const FILES = [
   },
 ];
 
-/* [label, distance from centre (% of radar), angle in degrees] */
+/* Utility belt: one short label per gadget. `icon` picks the drawing in Portfolio.jsx. */
 export const SKILLS = [
-  ['Meme marketing', 28, -62],
-  ['Community insight', 40, 18],
-  ['Trend spotting', 30, 150],
-  ['Influencer marketing', 41, -150],
-  ['Content marketing', 22, 84],
-  ['Social media management', 42, -104],
-  ['Product thinking', 34, -18],
-  ['Project coordination', 40, 112],
-];
-
-export const EXTRA_CHIPS = [
-  'User engagement',
-  'Audience understanding',
-  'Internet culture',
-  'Brand communication',
-  'Teamwork',
-  'Problem-solving',
+  { label: 'Memes', icon: 'meme' },
+  { label: 'Community', icon: 'community' },
+  { label: 'Trends', icon: 'trend' },
+  { label: 'Influencers', icon: 'influencer' },
+  { label: 'Content', icon: 'content' },
+  { label: 'Product', icon: 'product' },
 ];
 
 /* Words wrapped in *stars* light up yellow. */
