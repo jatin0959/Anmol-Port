@@ -16,31 +16,14 @@ export const PAGES = [
 ];
 
 export const FILES = [
-  {
-    title: 'Meme & entertainment content',
-    org: 'NeelShah · Taggify',
-    text: 'Worked on meme and entertainment content for large Instagram pages — learning how different audiences respond, how trends evolve, and what makes a meme relatable and shareable.',
-  },
-  {
-    title: 'Founder',
-    org: 'Mediabross',
-    text: 'Started an agency for meme marketing, influencer marketing and content marketing. Running it meant going beyond content: coordinating people, managing projects, and helping brands talk to audiences through memes.',
-    stamp: 'Founded',
-  },
-  {
-    title: 'Product Manager',
-    org: 'Nutrithy Wellness',
-    text: 'A broader view of user engagement, teamwork and problem-solving — building experiences around what people actually need.',
-    stamp: 'Current',
-    live: true,
-  },
-  {
-    title: 'B.Tech',
-    org: 'Specialization in Cyber Security',
-    text: 'The technical backbone: an engineering degree with a security focus, sitting underneath the content and community work.',
-    stamp: 'Education',
-  },
+  { title: 'Meme & entertainment', org: 'NeelShah · Taggify', line: "Content for Instagram's biggest meme pages.", icon: 'meme' },
+  { title: 'Founder', org: 'Mediabross', line: 'Meme, influencer and content marketing agency.', icon: 'bolt', stamp: 'Founded' },
+  { title: 'Product Manager', org: 'Nutrithy Wellness', line: 'Building around what people actually need.', icon: 'product', stamp: 'Current', live: true },
+  { title: 'B.Tech', org: 'Cyber Security', line: 'The technical backbone.', icon: 'shield', stamp: 'Education' },
 ];
+
+/* Words on the moving tapes between sections. */
+export const TAPE = ['Memes', 'Community', 'Trends', 'Culture', 'Content', 'Timing'];
 
 /* Utility belt: one short label per gadget. `icon` picks the drawing in Portfolio.jsx. */
 export const SKILLS = [

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { LINKS, PAGES, FILES, SKILLS, QUOTE } from './content';
+import { LINKS, PAGES, FILES, SKILLS, QUOTE, TAPE } from './content';
 
 /* ---------- shared bat emblem (original silhouette) ---------- */
 const BAT_D =
@@ -58,7 +58,26 @@ const ICONS = {
       <path d="M6 14l18 10 18-10M24 24v20" />
     </>
   ),
+  bolt: <path d="M27 3L9 27h13l-3 18 20-27H26z" />,
+  shield: (
+    <>
+      <path d="M24 4l16 6v12c0 11-7 18-16 22C15 40 8 33 8 22V10z" />
+      <path d="M17 24l5 5 9-11" />
+    </>
+  ),
 };
+
+const Tape = ({ rev }) => (
+  <div className={`tape${rev ? ' rev' : ''}`} aria-hidden="true">
+    <div className="tape-run">
+      {[0, 1, 2, 3].flatMap((r) =>
+        TAPE.map((w) => (
+          <span key={`${r}-${w}`}>{w}<Bat /></span>
+        ))
+      )}
+    </div>
+  </div>
+);
 
 /* ---------- deterministic generators (same output on server and client) ---------- */
 function rng(seed) {
@@ -93,7 +112,14 @@ export default function Portfolio() {
   const [active, setActive] = useState(0);
   const swipeX = useRef(null);
   const n = PAGES.length;
-  const go = (i) => setActive(((i % n) + n) % n);
+  const paused = useRef(false);
+  const go = (i) => { paused.current = true; setActive(((i % n) + n) % n); };
+
+  /* carousel advances on its own until someone takes over */
+  useEffect(() => {
+    const t = setInterval(() => { if (!paused.current) setActive((a) => (a + 1) % n); }, 3200);
+    return () => clearInterval(t);
+  }, [n]);
 
   /* splash screen */
   useEffect(() => {
@@ -107,6 +133,7 @@ export default function Portfolio() {
       if (swipeX.current === null) return;
       const dx = e.clientX - swipeX.current;
       swipeX.current = null;
+      if (Math.abs(dx) > 50) paused.current = true;
       if (Math.abs(dx) > 50) setActive((a) => (a + (dx < 0 ? 1 : -1) + n) % n);
     };
     window.addEventListener('pointerup', up);
@@ -144,6 +171,7 @@ export default function Portfolio() {
       heroFoot = $('#heroFoot'), heroCap = $('#heroCap'), wipe = $('#wipe'), yellowIn = $('#yellowIn'),
       scene = $('#scene'),
       stA = $('#stA'), stB = $('#stB'), stC = $('#stC'), bigBat = $('#bigBat'), blackOut = $('#blackOut'), quote = $('#quote');
+    const files = $('#files'), filesTrack = $('#filesTrack'), filesBar = $('#filesBar'), filesNo = $('#filesNo'), ghost = $('.ghost'), territory = $('#territory');
     const batEls = $$('.bat.small');
     const qWords = $$('#quote span');
 
@@ -154,7 +182,7 @@ export default function Portfolio() {
     const NS = 'http://www.w3.org/2000/svg';
     const batLayer = $('#batLayer'), splatG = $('#splats'), stick = hero.querySelector('.stick');
     let splats = [];
-    let lastX = -999, lastY = -999, lastMove = -9999, lastAuto = 0;
+    let lastX = -999, lastY = -999;
     const addSplat = (x, y, size = 1) => {
       const g = document.createElementNS(NS, 'g');
       const R = (115 + Math.random() * 55) * size;
@@ -173,7 +201,6 @@ export default function Portfolio() {
       const r = batLayer.getBoundingClientRect();
       const x = ((e.clientX - r.left) / r.width) * 1488, y = ((e.clientY - r.top) / r.height) * 2000;
       if (x < -150 || x > 1640 || y < -150 || y > 2150) return;
-      lastMove = performance.now();
       if (Math.hypot(x - lastX, y - lastY) > 55) { lastX = x; lastY = y; addSplat(x, y); }
     };
     stick.addEventListener('pointermove', onMove);
@@ -194,11 +221,6 @@ export default function Portfolio() {
       /* hero: paint the cowl on, zoom, then signal wipe */
       const hp = prog(hero);
       const now = performance.now();
-      /* with no pointer around (phones, idle), splash the face now and then so the effect is discoverable */
-      if (hp < 0.3 && now - lastMove > 2600 && now - lastAuto > 850) {
-        lastAuto = now;
-        addSplat(727 + (Math.random() - 0.5) * 330, 520 + (Math.random() - 0.5) * 330, 1.1);
-      }
       splats = splats.filter((sp) => {
         const age = (now - sp.t0) / 1000;
         if (age > 2.6) { splatG.removeChild(sp.g); return false; }
@@ -234,6 +256,18 @@ export default function Portfolio() {
       bigBat.style.opacity = bb > 0 ? 1 : 0;
       bigBat.style.transform = `translate(${W / 2 - 30}px,${H * 0.42}px) scale(${0.2 + Math.pow(bb, 2.4) * 90})`;
       blackOut.style.opacity = seg(cp, 0.93, 0.99);
+
+      /* territory: ghost word drifts sideways as the section passes */
+      const tr = territory.getBoundingClientRect();
+      ghost.style.transform = `translate(calc(-50% + ${((tr.top + tr.height / 2 - H / 2) * 0.35).toFixed(0)}px),-42%)`;
+
+      /* case files: vertical scroll drives the board sideways */
+      const fp = prog(files);
+      const maxX = Math.max(0, filesTrack.scrollWidth - W);
+      filesTrack.style.transform = `translateX(${(-ease(fp) * maxX).toFixed(1)}px)`;
+      filesBar.style.transform = `scaleX(${fp.toFixed(3)})`;
+      const no = '0' + Math.min(FILES.length, Math.floor(fp * FILES.length) + 1);
+      if (filesNo.textContent !== no) filesNo.textContent = no;
 
       /* mission: words light up as the quote scrolls in */
       const qr = quote.getBoundingClientRect();
@@ -384,7 +418,6 @@ export default function Portfolio() {
               <div className="kicker mono reveal">Territory</div>
               <h3 className="big reveal">Pages<br /><span className="serif" style={{ color: 'var(--yellow)' }}>I&apos;ve worked</span> with</h3>
             </div>
-            <p className="reveal">Meme and entertainment content with NeelShah and Taggify, across some of Instagram&apos;s largest pages — each with its own audience and its own sense of humour.</p>
           </div>
           <div className="carousel" onPointerDown={(e) => { swipeX.current = e.clientX; }}>
             {PAGES.map((p, k) => {
@@ -409,21 +442,37 @@ export default function Portfolio() {
           </div>
         </section>
 
+        <Tape />
+
         {/* ================= CASE FILES ================= */}
-        <section className="block" id="files">
-          <div className="kicker mono reveal">Case files</div>
-          <h3 className="big reveal">The story <span className="serif">so far</span></h3>
-          <div className="files-list">
-            {FILES.map((f, i) => (
-              <article className="file reveal" key={f.title}>
-                <div className="no">FILE 0{i + 1}</div>
-                <h4>{f.title}<em>{f.org}</em></h4>
-                <div>
-                  <p>{f.text}</p>
-                  {f.stamp && <span className={`stamp${f.live ? ' live' : ''}`}>{f.stamp}</span>}
-                </div>
-              </article>
-            ))}
+        <section id="files">
+          <div className="stick">
+            <div className="files-head">
+              <div>
+                <div className="kicker mono">Case files</div>
+                <h3 className="big">The story <span className="serif">so far</span></h3>
+              </div>
+              <div className="files-count"><b id="filesNo">01</b><span> / 0{FILES.length}</span></div>
+            </div>
+            <div className="track-wrap">
+              <div className="track" id="filesTrack">
+                {FILES.map((f, i) => (
+                  <article className={`fcard${f.live ? ' live' : ''}`} key={f.title}>
+                    <i className="pin" />
+                    <div className="ftop">
+                      <span className="mono">File 0{i + 1}</span>
+                      {f.stamp && <span className="stamp">{f.stamp}</span>}
+                    </div>
+                    <svg viewBox="0 0 48 48" aria-hidden="true">{ICONS[f.icon]}</svg>
+                    <div>
+                      <h4>{f.title}<em>{f.org}</em></h4>
+                      <p>{f.line}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+            <div className="files-bar"><i id="filesBar" /></div>
           </div>
         </section>
 
@@ -446,14 +495,16 @@ export default function Portfolio() {
 
         {/* ================= MISSION ================= */}
         <section className="block" id="mission">
+          <div className="beams" aria-hidden="true"><i /><i /></div>
           <div className="kicker mono">The mission · Community Manager</div>
           <p className="quote" id="quote">
             {QUOTE_WORDS.map((w, i) => (
               <span key={i} className={w.hl ? 'hl' : undefined}>{w.text}{i < QUOTE_WORDS.length - 1 ? ' ' : ''}</span>
             ))}
           </p>
-          <p className="sub reveal">It&apos;s about communicating in a way people relate to, and creating a space where they genuinely want to participate. I&apos;d love to bring that experience and creativity to a team building something meaningful in the meme industry.</p>
         </section>
+
+        <Tape rev />
 
         {/* ================= CONTACT ================= */}
         <section className="block" id="contact">
@@ -474,6 +525,7 @@ export default function Portfolio() {
             <Bat className="mk" />
             <h5>Anmol<span className="serif">Jaiswal</span></h5>
             <img src="/assets/anmol.jpg" alt="" />
+            <img className="alt" src="/assets/knight.jpg" alt="" />
             <div className="tag mono">7 years in memes<br />Open to community roles</div>
           </div>
         </section>
