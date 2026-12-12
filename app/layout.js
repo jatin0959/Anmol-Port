@@ -3,7 +3,7 @@ import './globals.css';
 export const metadata = {
   title: 'Anmol Jaiswal — Meme Strategist & Community Builder',
   description:
-    'Anmol Jaiswal — seven years in the meme industry, four in social media and content. Founder of Mediabross, Product Manager at Nutrithy Wellness.',
+    'Anmol Jaiswal — seven years in the meme industry. Founder of Mediabross, freelance content manager and meme strategist.',
 };
 
 export default function RootLayout({ children }) {

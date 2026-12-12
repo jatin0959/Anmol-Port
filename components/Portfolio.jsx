@@ -58,6 +58,14 @@ const ICONS = {
       <path d="M6 14l18 10 18-10M24 24v20" />
     </>
   ),
+  code: <path d="M17 14L6 24l11 10M31 14l11 10-11 10M27 8l-6 32" />,
+  target: (
+    <>
+      <circle cx="24" cy="24" r="19" />
+      <circle cx="24" cy="24" r="11" />
+      <circle cx="24" cy="24" r="3" />
+    </>
+  ),
   bolt: <path d="M27 3L9 27h13l-3 18 20-27H26z" />,
   shield: (
     <>
@@ -110,6 +118,25 @@ export default function Portfolio() {
   const root = useRef(null);
   const [loaded, setLoaded] = useState(false);
   const [active, setActive] = useState(0);
+  const [copied, setCopied] = useState('');
+
+  /* header button: scroll to the contact section ourselves, so it works in every mobile browser */
+  const toContact = (e) => {
+    e.preventDefault();
+    const el = document.getElementById('contact');
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
+  };
+
+  /* email / phone rows also copy their value, for devices with no mail or dialler app */
+  const copyValue = (k, v) => {
+    const text = v.replace(/^(mailto:|tel:)/, '');
+    try {
+      navigator.clipboard?.writeText(text).then(() => {
+        setCopied(k);
+        setTimeout(() => setCopied(''), 1800);
+      }, () => {});
+    } catch {}
+  };
   const swipeX = useRef(null);
   const n = PAGES.length;
   const paused = useRef(false);
@@ -312,7 +339,7 @@ export default function Portfolio() {
       <header>
         <a className="brand" href="#top"><span>Anmol</span><span>Jaiswal</span></a>
         <Bat className="hmark" />
-        <a className="cta" href="#contact">Send the signal</a>
+        <a className="cta" href="#contact" onClick={toContact}>Send the signal</a>
       </header>
 
       <main id="top">
@@ -344,7 +371,7 @@ export default function Portfolio() {
             <div className="hero-caption" id="heroCap">Every feed needs<br /><span className="serif">a watchful</span> meme guy.</div>
 
             <div className="hero-foot" id="heroFoot">
-              <p><b>Meme strategist.</b> Community builder. Product manager. Seven years of knowing what the internet laughs at — and why.</p>
+              <p><b>Meme strategist.</b> Community builder. Content manager. Seven years of knowing what the internet laughs at — and why.</p>
               <div className="scrollhint mono"><span className="hint-mouse">Move over him to unmask</span><span className="hint-touch">Tap him to unmask</span><br />Scroll <i>↓</i></div>
             </div>
 
@@ -396,8 +423,8 @@ export default function Portfolio() {
 
             <div className="stage" id="stB">
               <div className="stat"><b data-count="7">0</b><span className="mono">Years in the meme industry</span></div>
-              <div className="stat"><b data-count="18.8" data-suffix="M+" data-dec="1">0</b><span className="mono">Followers across pages worked with</span></div>
-              <div className="stat"><b data-count="4">0</b><span className="mono">Years in social &amp; content</span></div>
+              <div className="stat"><b data-count="500" data-suffix="M+">0</b><span className="mono">Monthly dashboard</span></div>
+              <div className="stat"><b data-count="200" data-suffix="M+">0</b><span className="mono">Followers base on Instagram</span></div>
             </div>
 
             <div className="stage" id="stC">
@@ -510,12 +537,18 @@ export default function Portfolio() {
         <section className="block" id="contact">
           <div>
             <div className="kicker mono reveal">Light the signal</div>
-            <h3 className="big reveal">Need a<br /><span className="serif" style={{ background: 'var(--yellow)', padding: '0 .1em' }}>community</span><br />manager?</h3>
+            <h3 className="big reveal">Need a<br /><span className="serif hlword">content</span><br />manager?</h3>
             <div className="links reveal">
               {CONTACT.length ? (
-                CONTACT.map(([k, v]) => (
-                  <a key={k} href={v} target="_blank" rel="noopener noreferrer">{k}<small>↗</small></a>
-                ))
+                CONTACT.map(([k, v]) =>
+                  /^https?:/.test(v) ? (
+                    <a key={k} href={v} target="_blank" rel="noopener noreferrer">{k}<small>↗</small></a>
+                  ) : (
+                    <a key={k} href={v} onClick={() => copyValue(k, v)}>
+                      {k}<small className="val">{copied === k ? 'Copied ✓' : v.replace(/^(mailto:|tel:)/, '')}</small>
+                    </a>
+                  )
+                )
               ) : (
                 <div>Contact details<small>COMING SOON</small></div>
               )}
@@ -526,7 +559,7 @@ export default function Portfolio() {
             <h5>Anmol<span className="serif">Jaiswal</span></h5>
             <img src="/assets/anmol.jpg" alt="" />
             <img className="alt" src="/assets/knight.jpg" alt="" />
-            <div className="tag mono">7 years in memes<br />Open to community roles</div>
+            <div className="tag mono">Meme Page Management<br />Content Strategist<br />Brand Campaign Execution</div>
           </div>
         </section>
       </main>

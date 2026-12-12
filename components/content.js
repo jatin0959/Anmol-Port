@@ -10,7 +10,7 @@ export const LINKS = {
 
 export const PAGES = [
   { handle: 'Log.Kya.Sochenge', num: '6M+', note: 'Meme & entertainment content' },
-  { handle: 'IndiaInLast6Hr', num: '5M+', note: 'Meme & entertainment content' },
+  { handle: 'Love.connection', num: '5M+', note: 'Meme & entertainment content' },
   { handle: 'AdultSociety', num: '7.1M+', note: 'Meme & entertainment content' },
   { handle: 'FlirtingVines', num: '700K+', note: 'Meme & entertainment content' },
 ];
@@ -18,8 +18,8 @@ export const PAGES = [
 export const FILES = [
   { title: 'Meme & entertainment', org: 'NeelShah · Taggify', line: "Content for Instagram's biggest meme pages.", icon: 'meme' },
   { title: 'Founder', org: 'Mediabross', line: 'Meme, influencer and content marketing agency.', icon: 'bolt', stamp: 'Founded' },
-  { title: 'Product Manager', org: 'Nutrithy Wellness', line: 'Building around what people actually need.', icon: 'product', stamp: 'Current', live: true },
-  { title: 'B.Tech', org: 'Cyber Security', line: 'The technical backbone.', icon: 'shield', stamp: 'Education' },
+  { title: 'Content Manager', org: 'Freelance', line: 'Planning and running content for brands and pages.', icon: 'content', stamp: 'Current', live: true },
+  { title: 'B.Tech', org: 'Software Engineer', line: 'The Creative Engineer', icon: 'code', stamp: 'Education' },
 ];
 
 /* Words on the moving tapes between sections. */
@@ -32,7 +32,7 @@ export const SKILLS = [
   { label: 'Trends', icon: 'trend' },
   { label: 'Influencers', icon: 'influencer' },
   { label: 'Content', icon: 'content' },
-  { label: 'Product', icon: 'product' },
+  { label: 'Campaign', icon: 'target' },
 ];
 
 /* Words wrapped in *stars* light up yellow. */
